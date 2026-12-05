@@ -52,7 +52,7 @@ export function Contact() {
   const email = links.find((l) => l.label === 'Email');
   const rest = links.filter((l) => l.label !== 'Email');
   return (
-    <section className="contact wrap section" id="contact" aria-labelledby="contact-title">
+    <section className="contact wrap section section--signal" id="contact" aria-labelledby="contact-title">
       <h2 id="contact-title" className="contact__title">
         Have a dataset and a question?
         <br />

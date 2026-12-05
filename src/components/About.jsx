@@ -1,6 +1,6 @@
 export default function About() {
   return (
-    <section className="about wrap section" id="about" aria-labelledby="about-title">
+    <section className="about wrap section section--paper" id="about" aria-labelledby="about-title">
       <h2 id="about-title" className="display about__title">
         Data first.
         <br />

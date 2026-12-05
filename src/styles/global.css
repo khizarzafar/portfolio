@@ -911,6 +911,58 @@ html[data-motion='on'] .services__panel {
   overflow-wrap: anywhere;
 }
 
+/* ---------- Contrast bands ----------
+ * Two full-bleed breaks in the slate: About on paper (a quiet, printed
+ * page in the middle) and Contact in the signal yellow (the loud close).
+ * Each band re-points the color variables, so everything inside follows.
+ * The box-shadow + clip-path pair extends the background edge to edge
+ * while the content keeps the .wrap width.
+ */
+.section--paper,
+.section--signal {
+  padding-bottom: var(--section);
+  box-shadow: 0 0 0 100vmax var(--band);
+  clip-path: inset(0 -100vmax);
+  background: var(--band);
+  color: var(--ink);
+}
+.section--paper {
+  --band: var(--paper);
+  --ink: var(--slate);
+  --fog: #56616e;
+  --rule: #cfc9bd;
+}
+.section--signal {
+  --band: var(--signal);
+  --ink: var(--slate);
+  --fog: #4a4420;
+  --rule: rgb(14 22 32 / 0.22);
+}
+.section--paper :focus-visible,
+.section--signal :focus-visible {
+  outline-color: var(--slate);
+}
+.section--paper ::selection,
+.section--signal ::selection {
+  background: var(--slate);
+  color: var(--band);
+}
+.section--signal .contact__title {
+  border-top: 0;
+  padding-top: 0;
+}
+.section--signal .contact__email {
+  text-decoration-color: var(--slate);
+}
+.section--signal .contact__email:hover,
+.section--signal .contact__links a:hover span:first-child {
+  color: var(--slate);
+  text-decoration-thickness: 3px;
+}
+.section--signal .contact__links a:hover span:first-child {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
 /* ---------- Footer ---------- */
 .footer {
   display: flex;
