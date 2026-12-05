@@ -5,7 +5,7 @@ export function Tools() {
     <section className="tools wrap section" id="tools" aria-labelledby="tools-title">
       <header className="section-head">
         <h2 id="tools-title" className="display">
-          Tools I work with.
+          Tools I work with
         </h2>
         <p>The libraries and services behind the projects above, grouped by where they sit in the work.</p>
       </header>

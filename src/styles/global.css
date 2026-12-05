@@ -87,6 +87,7 @@ canvas {
 
 .num {
   font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: 0.88em;
 }
 
@@ -124,8 +125,8 @@ canvas {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  min-height: 2.875rem;
-  padding: 0 1.375rem;
+  min-height: 3rem;
+  padding: 0 1.5rem;
   border-radius: 999px;
   font-weight: 500;
   font-size: 0.9375rem;
@@ -170,7 +171,7 @@ canvas {
   inherits: false;
   initial-value: 0deg;
 }
-.btn--ghost::before {
+.btn--beam::before {
   content: '';
   position: absolute;
   inset: -1px;
@@ -185,7 +186,6 @@ canvas {
     #fffdf0 357deg,
     transparent 360deg
   );
-  filter: drop-shadow(0 0 3px rgb(240 221 78 / 0.55));
   -webkit-mask:
     linear-gradient(#000 0 0) content-box,
     linear-gradient(#000 0 0);
@@ -197,7 +197,7 @@ canvas {
   animation-delay: var(--beam-delay, 0s);
   pointer-events: none;
 }
-.btn--ghost:hover::before {
+.btn--beam:hover::before {
   animation-duration: 1.6s;
 }
 @keyframes beam {
@@ -205,19 +205,19 @@ canvas {
     --beam-angle: 360deg;
   }
 }
-html[data-motion='off'] .btn--ghost::before {
+html[data-motion='off'] .btn--beam::before {
   animation: none;
   opacity: 0;
 }
 @media (prefers-reduced-motion: reduce) {
-  .btn--ghost::before {
+  .btn--beam::before {
     animation: none !important;
     opacity: 0;
   }
 }
 .btn--small {
-  min-height: 2.375rem;
-  padding: 0 1.1rem;
+  min-height: 2.25rem;
+  padding: 0 1rem;
   --beam-delay: -2s; /* out of step with the hero button below it */
 }
 
@@ -244,7 +244,7 @@ html[data-motion='off'] .btn--ghost::before {
   gap: 1rem;
   max-width: calc(var(--max) + 2 * var(--gutter));
   margin-inline: auto;
-  padding: 0.875rem var(--gutter);
+  padding: 1rem var(--gutter);
 }
 .nav__name {
   font-family: var(--font-display);
@@ -274,7 +274,7 @@ html[data-motion='off'] .btn--ghost::before {
   border-radius: 999px;
   font: inherit;
   font-size: 0.9375rem;
-  padding: 0.4rem 1rem;
+  padding: 0.5rem 1rem;
   cursor: pointer;
 }
 
@@ -305,21 +305,8 @@ html[data-motion='off'] .btn--ghost::before {
   aspect-ratio: 1;
   width: 100%;
 }
-/* A soft pool of blue light behind the face, so the portrait sits in
-   depth instead of on a flat page. */
-.portrait::before {
-  content: '';
-  position: absolute;
-  inset: -6% -4% 4%;
-  background:
-    radial-gradient(closest-side at 50% 44%, rgb(33 145 140 / 0.22), rgb(33 145 140 / 0.07) 55%, transparent),
-    radial-gradient(closest-side at 50% 46%, rgb(60 90 130 / 0.35), transparent 80%);
-  pointer-events: none;
-}
 .portrait canvas {
-  position: relative;
-}
-.portrait canvas {
+
   width: 100%;
   height: 100%;
   touch-action: pan-y;
@@ -337,32 +324,16 @@ html[data-motion='off'] .btn--ghost::before {
   color: var(--paper);
 }
 .hero__status {
-  display: inline-flex;
-  justify-self: start;
+  display: flex;
   align-items: center;
-  gap: 0.6rem;
-  margin-top: 0.5rem;
-  padding: 0.35rem 0.85rem 0.35rem 0.7rem;
-  border: 1px solid rgb(240 221 78 / 0.35);
-  border-radius: 999px;
-  background: rgb(240 221 78 / 0.08);
-  color: var(--paper);
+  gap: 0.5rem;
 }
+/* Still, not pulsing: it states availability, it isn't a live signal. */
 .live-dot {
   width: 0.5rem;
   height: 0.5rem;
   border-radius: 50%;
   background: var(--signal);
-  box-shadow: 0 0 0 0 rgb(240 221 78 / 0.5);
-  animation: pulse 2.4s infinite;
-}
-@keyframes pulse {
-  70% {
-    box-shadow: 0 0 0 0.55rem rgb(240 221 78 / 0);
-  }
-  100% {
-    box-shadow: 0 0 0 0 rgb(240 221 78 / 0);
-  }
 }
 .hero__text {
   grid-column: 1 / 10;
@@ -415,16 +386,16 @@ html[data-motion='off'] .btn--ghost::before {
 html[data-motion='on'] .hero__meta,
 html[data-motion='on'] .hero__text,
 html[data-motion='on'] .hero__hint {
-  animation: rise 1s var(--ease-out) both;
+  animation: rise 0.5s var(--ease-out) both;
 }
 html[data-motion='on'] .hero__text {
-  animation-delay: 0.9s;
+  animation-delay: 0.1s;
 }
 html[data-motion='on'] .hero__meta {
-  animation-delay: 1.2s;
+  animation-delay: 0.2s;
 }
 html[data-motion='on'] .hero__hint {
-  animation-delay: 1.8s;
+  animation-delay: 1.6s;
 }
 @keyframes rise {
   from {
@@ -460,7 +431,7 @@ html[data-motion='on'] .hero__hint {
   gap: 3px;
   list-style: none;
   padding: 0;
-  margin-top: 0.85rem;
+  margin-top: 0.75rem;
   font-size: 0.9375rem;
 }
 .langbar__legend li {
@@ -468,7 +439,7 @@ html[data-motion='on'] .hero__hint {
   min-width: max-content;
   display: flex;
   align-items: baseline;
-  gap: 0.45rem;
+  gap: 0.5rem;
 }
 .langbar__swatch {
   display: none;
@@ -506,7 +477,7 @@ html[data-motion='on'] .hero__hint {
 .project__kind {
   color: var(--fog);
   font-size: 0.9375rem;
-  margin-bottom: 0.6rem;
+  margin-bottom: 0.5rem;
 }
 .project__title {
   font-family: var(--font-display);
@@ -528,7 +499,7 @@ html[data-motion='on'] .hero__hint {
   display: grid;
   grid-template-columns: 7.5rem 1fr;
   gap: 1rem;
-  padding: 0.6rem 0;
+  padding: 0.5rem 0;
   border-bottom: 1px solid var(--rule);
   font-size: 0.9375rem;
 }
@@ -555,7 +526,7 @@ html[data-motion='on'] .hero__hint {
 .viz {
   background: var(--slate-deep);
   border: 1px solid var(--rule);
-  border-radius: 10px;
+  border-radius: 12px;
   padding: clamp(1.25rem, 3vw, 2.25rem);
   min-height: 26rem;
   display: flex;
@@ -591,14 +562,14 @@ html[data-motion='on'] .hero__hint {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.6rem;
+  gap: 0.5rem;
   margin-top: 1.5rem;
   padding-top: 1.25rem;
   border-top: 1px solid var(--rule);
   font-size: 0.875rem;
 }
 .viz__flow span:not(.viz__arrow) {
-  padding: 0.3rem 0.7rem;
+  padding: 0.25rem 0.75rem;
   border: 1px solid var(--rule);
   border-radius: 4px;
 }
@@ -609,7 +580,7 @@ html[data-motion='on'] .hero__hint {
   font-weight: 500;
 }
 .viz__arrow {
-  width: 1.1rem;
+  width: 1rem;
   height: 1px;
   background: var(--fog);
 }
@@ -636,13 +607,13 @@ html[data-motion='on'] .hero__hint {
   list-style: none;
   padding: 0;
   display: grid;
-  gap: 0.3rem;
+  gap: 0.25rem;
   font-family: var(--font-mono);
   font-size: 0.875rem;
 }
 .mnist__classes li {
   width: 2rem;
-  height: 1.55rem;
+  height: 1.5rem;
   display: grid;
   place-items: center;
   color: var(--fog);
@@ -676,7 +647,7 @@ html[data-motion='on'] .hero__hint {
   display: grid;
   grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
   gap: 1rem 2rem;
-  padding: 1.35rem 0;
+  padding: 1.25rem 0;
   border-bottom: 1px solid var(--rule);
   text-decoration: none;
   transition: padding-left 0.3s var(--ease-out);
@@ -700,7 +671,7 @@ html[data-motion='on'] .hero__hint {
   gap: 2rem 4rem;
   padding: 2.5rem;
   border: 1px solid var(--rule);
-  border-radius: 10px;
+  border-radius: 12px;
 }
 .more--first .more__title {
   margin-bottom: 0.75rem;
@@ -713,14 +684,14 @@ html[data-motion='on'] .hero__hint {
   list-style: none;
   padding: 0;
   display: grid;
-  gap: 0.6rem;
+  gap: 0.5rem;
   align-content: center;
 }
 .first li {
   display: flex;
   justify-content: space-between;
   gap: 1rem;
-  padding-bottom: 0.6rem;
+  padding-bottom: 0.5rem;
   border-bottom: 1px solid var(--rule);
 }
 .first li:last-child {
@@ -756,7 +727,7 @@ html[data-motion='on'] .hero__hint {
   font-weight: 300;
   letter-spacing: -0.015em;
   line-height: 1.15;
-  padding: 1.1rem 0 1.1rem 1.5rem;
+  padding: 1rem 0 1rem 1.5rem;
   cursor: pointer;
   transition: color 0.2s;
 }
@@ -765,9 +736,9 @@ html[data-motion='on'] .hero__hint {
   position: absolute;
   left: 0;
   top: 50%;
-  width: 0.55rem;
-  height: 0.55rem;
-  margin-top: -0.275rem;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-top: -0.25rem;
   border-radius: 50%;
   border: 1px solid var(--rule);
   transition:
@@ -788,7 +759,7 @@ html[data-motion='on'] .hero__hint {
   padding: clamp(1.5rem, 3.5vw, 2.75rem);
   background: var(--slate-deep);
   border: 1px solid var(--rule);
-  border-radius: 10px;
+  border-radius: 12px;
 }
 html[data-motion='on'] .services__panel {
   animation: swap 0.45s var(--ease-out);
@@ -829,7 +800,7 @@ html[data-motion='on'] .services__panel {
 }
 .services__cols li {
   font-size: 0.9375rem;
-  padding: 0.2rem 0;
+  padding: 0.25rem 0;
 }
 
 /* ---------- About ---------- */
@@ -898,7 +869,7 @@ html[data-motion='on'] .services__panel {
 .timeline__list li::before {
   content: '';
   position: absolute;
-  top: 0.35rem;
+  top: 0.25rem;
   left: 0;
   right: -2.5rem;
   height: 1px;
@@ -935,7 +906,7 @@ html[data-motion='on'] .services__panel {
   font-weight: 400;
   font-size: var(--step-1);
   line-height: 1.2;
-  margin-bottom: 0.6rem;
+  margin-bottom: 0.5rem;
 }
 .timeline__list p {
   color: var(--fog);
@@ -987,7 +958,7 @@ html[data-motion='on'] .services__panel {
 }
 .contact__links a {
   display: grid;
-  gap: 0.2rem;
+  gap: 0.25rem;
   padding: 1.25rem 1.5rem 1.25rem 0;
   text-decoration: none;
 }
@@ -1073,8 +1044,8 @@ html[data-motion='on'] .services__panel {
   z-index: 40;
   display: inline-flex;
   align-items: center;
-  gap: 0.55rem;
-  padding: 0.5rem 0.9rem;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
   border-radius: 999px;
   border: 1px solid var(--rule);
   background: rgb(14 22 32 / 0.9);
@@ -1088,8 +1059,8 @@ html[data-motion='on'] .services__panel {
   color: var(--paper);
 }
 .motion-toggle__dot {
-  width: 0.45rem;
-  height: 0.45rem;
+  width: 0.5rem;
+  height: 0.5rem;
   border-radius: 50%;
   background: var(--fog);
 }
@@ -1097,9 +1068,6 @@ html[data-motion='on'] .services__panel {
   background: var(--signal);
 }
 
-html[data-motion='off'] .live-dot {
-  animation: none;
-}
 
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -1197,7 +1165,7 @@ html[data-motion='off'] .live-dot {
   }
   .rows a {
     grid-template-columns: 1fr;
-    gap: 0.3rem;
+    gap: 0.25rem;
   }
   .contact__links {
     grid-template-columns: 1fr;
@@ -1221,12 +1189,12 @@ html[data-motion='off'] .live-dot {
   }
   .langbar__legend {
     flex-direction: column;
-    gap: 0.35rem;
+    gap: 0.25rem;
   }
   .langbar__swatch {
     display: inline-block;
-    width: 0.6rem;
-    height: 0.6rem;
+    width: 0.5rem;
+    height: 0.5rem;
     border-radius: 2px;
   }
   .more--first {
@@ -1235,6 +1203,6 @@ html[data-motion='off'] .live-dot {
   .facts div,
   .project__facts div {
     grid-template-columns: 1fr;
-    gap: 0.1rem;
+    gap: 0.125rem;
   }
 }

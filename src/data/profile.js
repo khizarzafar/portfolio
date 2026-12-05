@@ -1,4 +1,5 @@
 // All site content lives here. Edit this file to change what the page says.
+import portrait from '../assets/portrait.webp';
 // Fields marked TODO still need Khizar's real details.
 
 export const person = {
@@ -8,9 +9,10 @@ export const person = {
   intro:
     'I clean messy data, train models that hold up, and ship them as apps people can actually use.',
   status: 'Open to freelance projects',
-  avatar: '/portrait.webp',
-  // Square region of the photo to draw, in source pixels: [x, y, size].
-  avatarCrop: [72, 30, 1100],
+  // A 512px square crop of the photo, bundled so it gets a cache-safe file name.
+  avatar: portrait,
+  // Square region of the image to draw, in its pixels: [x, y, size].
+  avatarCrop: [0, 0, 512],
 };
 
 export const links = [
@@ -35,7 +37,7 @@ export const services = [
   {
     id: 'clean',
     tab: 'Clean your data',
-    title: 'From a messy spreadsheet to a dataset you can trust.',
+    title: 'From a messy spreadsheet to a dataset you can trust',
     body:
       'I find the gaps, duplicates and outliers, fix types and formats, and explore what the data is really saying. You get the cleaned dataset, the notebook that produced it, and charts with plain-language findings.',
     deliverables: ['Cleaned dataset (CSV or Parquet)', 'Reproducible Jupyter notebook', 'Charts and a short findings write-up'],
@@ -48,7 +50,7 @@ export const services = [
   {
     id: 'models',
     tab: 'Build a model',
-    title: 'Predictions and classifications, with the numbers to back them.',
+    title: 'Predictions and classifications, with the numbers to back them',
     body:
       'I frame the problem, engineer features, train and compare models, and explain how well they work and where they fail. No black boxes: you see the evaluation, not just a score.',
     deliverables: ['Trained model file', 'Evaluation report with metrics', 'Retraining script'],
@@ -62,7 +64,7 @@ export const services = [
   {
     id: 'rag',
     tab: 'Build an AI assistant',
-    title: 'Assistants that answer from your own documents and videos.',
+    title: 'Assistants that answer from your own documents and videos',
     body:
       'I turn your PDFs, lecture recordings or knowledge base into searchable chunks, then connect them to a language model so answers come with the source they were drawn from.',
     deliverables: ['Ingestion pipeline for your content', 'Retrieval and answer service', 'Simple chat interface'],
@@ -177,22 +179,22 @@ export const tools = [
 export const timeline = [
   {
     year: '2023',
-    title: 'First commit.',
+    title: 'First commit',
     body: 'Joined GitHub in September and started learning to program properly, one project at a time.',
   },
   {
     year: '2025',
-    title: 'From programs to data.',
+    title: 'From programs to data',
     body: 'Built C++ and C# management systems, then moved into Python: exploratory analysis, statistics and my first trained models.',
   },
   {
     year: '2026',
-    title: 'Models that leave the notebook.',
+    title: 'Models that leave the notebook',
     body: 'Deployed a full-stack ML app on Hugging Face Spaces and started building retrieval pipelines around speech and language models.',
   },
   {
     year: 'Next',
-    title: 'Useful AI, for real people.',
+    title: 'Useful AI, for real people',
     body: 'Taking on freelance projects and looking for a team where I can build and ship AI products.',
   },
 ];

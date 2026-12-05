@@ -44,7 +44,7 @@ export default function Nav() {
               {i.label}
             </a>
           ))}
-          <a className="btn btn--ghost btn--small" href="#contact" onClick={close}>
+          <a className="btn btn--ghost btn--small btn--beam" href="#contact" onClick={close}>
             Let’s talk
           </a>
         </nav>

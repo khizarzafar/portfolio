@@ -24,7 +24,7 @@ export default function Services() {
     <section className="services wrap section" id="services" aria-labelledby="services-title">
       <header className="section-head">
         <h2 id="services-title" className="display">
-          What I can build for you.
+          What I can build for you
         </h2>
         <p>Pick what you need. Each one comes with the tools I use and a project where I’ve already done it.</p>
       </header>

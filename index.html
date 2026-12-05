@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -25,11 +25,13 @@
     <meta property="og:image:alt" content="Khizar Hayyat Zafar, AI and ML engineer, with his portrait drawn in dots" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content="https://khizar-hayyat-zafar.vercel.app/og.jpg" />
-    <link rel="icon" href="/portrait.webp" />
+    <link rel="icon" href="/favicon.png" type="image/png" />
+    <!-- The hero portrait: fetch it with the HTML instead of after the JavaScript runs -->
+    <link rel="preload" as="image" href="/src/assets/portrait.webp" type="image/webp" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;1,6..72,300;1,6..72,400&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500&family=JetBrains+Mono:wght@400;500&family=Newsreader:opsz,wght@6..72,300;6..72,400&display=swap"
       rel="stylesheet"
     />
   </head>

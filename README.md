@@ -15,7 +15,7 @@ Open http://localhost:5173.
 
 Everything the page says lives in `src/data/profile.js`: intro, links, projects, services, tools and timeline.
 
-To change the portrait, replace `public/portrait.webp` and set `person.avatarCrop` to the square region of the photo to draw (`[x, y, size]` in pixels). The dot renderer drops blue backdrop pixels, so a photo on a plain blue or dark background works best; on other backgrounds, adjust the `subject` calculation in `src/components/DotPortrait.jsx`.
+To change the portrait, replace `src/assets/portrait.webp` with a square crop of your face, about 512px (the dots only sample a ~124 dot grid, so a larger file only slows the page), and set `person.avatarCrop` to `[0, 0, <its width>]`. The tab icon is `public/favicon.png`. The dot renderer drops blue backdrop pixels, so a photo on a plain blue or dark background works best; on other backgrounds, adjust the `subject` calculation in `src/components/DotPortrait.jsx`.
 
 ## Build and deploy
 

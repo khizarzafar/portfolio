@@ -8,7 +8,7 @@ export default function Work() {
     <section className="work wrap section" id="work" aria-labelledby="work-title">
       <header className="section-head">
         <h2 id="work-title" className="display">
-          Things I’ve built.
+          Things I’ve built
         </h2>
         <p>Three projects that show the whole path: data in, a model in the middle, something usable out.</p>
       </header>

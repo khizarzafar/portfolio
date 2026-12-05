@@ -26,7 +26,7 @@ export default function Hero() {
           <a className="btn btn--signal" href="#work">
             See my projects
           </a>
-          <a className="btn btn--ghost" href="#contact">
+          <a className="btn btn--ghost btn--beam" href="#contact">
             Get in touch
           </a>
         </div>

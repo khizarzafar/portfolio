@@ -152,6 +152,7 @@ function buildDots(sample, size) {
         a: s > 0.5 ? 0.45 + v * 0.55 : 0.5 * fade,
         // Face dots in paper, backdrop dots in teal, blended at the edge.
         c: mix(TEAL, PAPER, Math.min(1, Math.max(0, (s - 0.25) / 0.5))),
+        rest: '', // resting fill style, filled in below
         sx: Math.random() * size,
         sy: Math.random() * size,
         delay: (Math.hypot(tx - cx, ty - cy) / maxDist) * 420 + Math.random() * 260,
@@ -161,7 +162,22 @@ function buildDots(sample, size) {
       });
     }
   }
+  for (const d of dots) d.rest = `rgba(${d.c[0] | 0},${d.c[1] | 0},${d.c[2] | 0},${d.a})`;
   return { dots, cell };
+}
+
+function fillFor(d, m) {
+  if (m < 0.004) return d.rest;
+  const r = d.c[0] + (SIGNAL[0] - d.c[0]) * m;
+  const g = d.c[1] + (SIGNAL[1] - d.c[1]) * m;
+  const b = d.c[2] + (SIGNAL[2] - d.c[2]) * m;
+  return `rgba(${r | 0},${g | 0},${b | 0},${Math.min(1, d.a + m * 0.4)})`;
+}
+
+function dot(ctx, x, y, r) {
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.fill();
 }
 
 // crop: [x, y, size] in source pixels, a square region of the photo to draw.
@@ -204,43 +220,54 @@ export default function DotPortrait({ src, crop, label }) {
       // About one dot per 5 CSS px: dense enough for eyes and brows to read.
       const cols = Math.max(64, Math.min(124, Math.round(size / 5)));
       const { dots } = buildDots(sampleImage(img, cropRef.current, cols), size);
-      state = { dots, size };
+
+      // The resting portrait, drawn once. Once the intro is over, each frame
+      // copies this layer and redraws only the dots the pointer is moving.
+      const base = document.createElement('canvas');
+      base.width = canvas.width;
+      base.height = canvas.height;
+      const bctx = base.getContext('2d');
+      bctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      for (const d of dots) {
+        bctx.fillStyle = d.rest;
+        dot(bctx, d.tx, d.ty, d.r);
+      }
+      state = { dots, size, base };
     };
 
     const draw = (now) => {
       raf = 0;
       if (!state) return;
-      const { dots, size } = state;
+      const { dots, size, base } = state;
       const moving = motionRef.current;
       const t = now - start;
-      ctx.clearRect(0, 0, size, size);
 
-      let active = false;
-      // Scan line position, or null when it is not running.
-      let scanY = null;
-      const band = size * 0.07;
-      if (moving && !introDone && t >= SCAN_START && t <= SCAN_START + SCAN_MS) {
-        scanY = -band + easeInOut((t - SCAN_START) / SCAN_MS) * (size + 2 * band);
-      }
-      for (let i = 0; i < dots.length; i++) {
-        const d = dots[i];
-        let x = d.tx;
-        let y = d.ty;
-
-        if (moving && !introDone) {
-          const p = Math.min(1, Math.max(0, (t - d.delay) / (INTRO_MS - 700)));
-          const e = easeOutCubic(p);
-          x = d.sx + (d.tx - d.sx) * e;
-          y = d.sy + (d.ty - d.sy) * e;
+      // At rest (intro over): copy the resting layer, update every dot's
+      // physics, and redraw only the few the pointer has moved or lit.
+      if (!moving || introDone) {
+        ctx.save();
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(base, 0, 0);
+        ctx.restore();
+        if (!moving) {
+          for (const d of dots) d.act = d.ox = d.oy = 0;
+          return;
         }
 
-        if (moving) {
+        let active = false;
+        const px = pointer.x;
+        const py = pointer.y;
+        const moved = [];
+        for (let i = 0; i < dots.length; i++) {
+          const d = dots[i];
           let targetAct = 0;
           let pushX = 0;
           let pushY = 0;
-          if (pointer.inside) {
-            const dx = d.tx - pointer.x;
-            const dy = d.ty - pointer.y;
+          const dx = d.tx - px;
+          const dy = d.ty - py;
+          // Cheap box test first: almost every dot is out of reach.
+          if (pointer.inside && dx < REACH && dx > -REACH && dy < REACH && dy > -REACH) {
             const dist = Math.hypot(dx, dy);
             if (dist < REACH) {
               const k = 1 - dist / REACH;
@@ -250,34 +277,54 @@ export default function DotPortrait({ src, crop, label }) {
               pushY = dy * f;
             }
           }
+          if (targetAct === 0 && d.act < 0.004 && Math.abs(d.ox) < 0.02 && Math.abs(d.oy) < 0.02) {
+            d.act = d.ox = d.oy = 0;
+            continue;
+          }
           d.act += (targetAct - d.act) * 0.14;
           d.ox += (pushX - d.ox) * 0.16;
           d.oy += (pushY - d.oy) * 0.16;
-          if (d.act > 0.01 || Math.abs(d.ox) > 0.05 || Math.abs(d.oy) > 0.05) active = true;
-          x += d.ox;
-          y += d.oy;
-        } else {
-          d.act = 0;
-          d.ox = 0;
-          d.oy = 0;
+          active = true;
+          moved.push(d);
         }
 
-        // The scan glow is applied directly (not smoothed) so it stays crisp.
-        const scan = scanY === null ? 0 : Math.max(0, 1 - Math.abs(d.ty - scanY) / band);
-        const m = Math.max(d.act, scan * scan * 0.95);
-        const r = d.c[0] + (SIGNAL[0] - d.c[0]) * m;
-        const g = d.c[1] + (SIGNAL[1] - d.c[1]) * m;
-        const b = d.c[2] + (SIGNAL[2] - d.c[2]) * m;
-        ctx.fillStyle = `rgba(${r | 0},${g | 0},${b | 0},${Math.min(1, d.a + m * 0.4)})`;
-        ctx.beginPath();
-        ctx.arc(x, y, d.r * (1 + m * 0.35), 0, Math.PI * 2);
-        ctx.fill();
+        // Erase the moved dots from their resting spots, then draw them where they are now.
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.fillStyle = '#000';
+        for (const d of moved) dot(ctx, d.tx, d.ty, d.r + 0.5);
+        ctx.globalCompositeOperation = 'source-over';
+        for (const d of moved) {
+          ctx.fillStyle = fillFor(d, d.act);
+          dot(ctx, d.tx + d.ox, d.ty + d.oy, d.r * (1 + d.act * 0.35));
+        }
+
+        if (visible && (active || pointer.inside)) raf = requestAnimationFrame(draw);
+        return;
       }
 
-      if (moving && !introDone && t >= SETTLE_MS) introDone = true;
-      if (moving && visible && (!introDone || active || pointer.inside)) {
-        raf = requestAnimationFrame(draw);
+      // Intro: dots fly in from noise, then one scan line passes down the face.
+      ctx.clearRect(0, 0, size, size);
+      // Scan line position, or null when it is not running.
+      let scanY = null;
+      const band = size * 0.07;
+      if (t >= SCAN_START && t <= SCAN_START + SCAN_MS) {
+        scanY = -band + easeInOut((t - SCAN_START) / SCAN_MS) * (size + 2 * band);
       }
+      for (let i = 0; i < dots.length; i++) {
+        const d = dots[i];
+        const p = Math.min(1, Math.max(0, (t - d.delay) / (INTRO_MS - 700)));
+        const e = easeOutCubic(p);
+        const x = d.sx + (d.tx - d.sx) * e;
+        const y = d.sy + (d.ty - d.sy) * e;
+        // The scan glow is applied directly (not smoothed) so it stays crisp.
+        const scan = scanY === null ? 0 : Math.max(0, 1 - Math.abs(d.ty - scanY) / band);
+        const m = scan * scan * 0.95;
+        ctx.fillStyle = fillFor(d, m);
+        dot(ctx, x, y, d.r * (1 + m * 0.35));
+      }
+
+      if (t >= SETTLE_MS) introDone = true;
+      if (visible || introDone) raf = requestAnimationFrame(draw);
     };
 
     const kick = () => {
