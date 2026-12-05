@@ -152,15 +152,73 @@ canvas {
   background: var(--paper);
 }
 .btn--ghost {
+  position: relative;
+  isolation: isolate;
   border-color: var(--rule);
+  background: linear-gradient(180deg, #1a2532, #111a24);
   color: var(--paper);
 }
 .btn--ghost:hover {
   border-color: var(--paper);
 }
+
+/* Border beam: a short streak of light with a fading tail that runs
+   clockwise around the pill. A conic gradient rotates behind a mask that
+   keeps only a 2px ring at the border. */
+@property --beam-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+.btn--ghost::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  padding: 2px;
+  border-radius: inherit;
+  background: conic-gradient(
+    from var(--beam-angle),
+    transparent 0deg 255deg,
+    rgb(240 221 78 / 0.2) 300deg,
+    rgb(240 221 78 / 0.9) 345deg,
+    #fffdf0 357deg,
+    transparent 360deg
+  );
+  filter: drop-shadow(0 0 3px rgb(240 221 78 / 0.55));
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  animation: beam 4s linear infinite;
+  animation-delay: var(--beam-delay, 0s);
+  pointer-events: none;
+}
+.btn--ghost:hover::before {
+  animation-duration: 1.6s;
+}
+@keyframes beam {
+  to {
+    --beam-angle: 360deg;
+  }
+}
+html[data-motion='off'] .btn--ghost::before {
+  animation: none;
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn--ghost::before {
+    animation: none !important;
+    opacity: 0;
+  }
+}
 .btn--small {
   min-height: 2.375rem;
   padding: 0 1.1rem;
+  --beam-delay: -2s; /* out of step with the hero button below it */
 }
 
 /* ---------- Nav ---------- */
