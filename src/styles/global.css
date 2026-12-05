@@ -143,6 +143,14 @@ canvas {
 .btn--solid:hover {
   background: var(--signal);
 }
+/* The hero's main call to action carries the accent. */
+.btn--signal {
+  background: var(--signal);
+  color: var(--slate);
+}
+.btn--signal:hover {
+  background: var(--paper);
+}
 .btn--ghost {
   border-color: var(--rule);
   color: var(--paper);
@@ -220,6 +228,7 @@ canvas {
   grid-template-rows: auto 1fr auto;
   column-gap: 1.5rem;
   min-height: 100svh;
+  overflow-x: clip;
   max-width: calc(var(--max) + 2 * var(--gutter));
   margin-inline: auto;
   padding: 6rem var(--gutter) 2.5rem;
@@ -234,8 +243,23 @@ canvas {
   margin-right: calc(var(--gutter) * -0.5);
 }
 .portrait {
+  position: relative;
   aspect-ratio: 1;
   width: 100%;
+}
+/* A soft pool of blue light behind the face, so the portrait sits in
+   depth instead of on a flat page. */
+.portrait::before {
+  content: '';
+  position: absolute;
+  inset: -6% -4% 4%;
+  background:
+    radial-gradient(closest-side at 50% 44%, rgb(33 145 140 / 0.22), rgb(33 145 140 / 0.07) 55%, transparent),
+    radial-gradient(closest-side at 50% 46%, rgb(60 90 130 / 0.35), transparent 80%);
+  pointer-events: none;
+}
+.portrait canvas {
+  position: relative;
 }
 .portrait canvas {
   width: 100%;
@@ -255,9 +279,16 @@ canvas {
   color: var(--paper);
 }
 .hero__status {
-  display: flex;
+  display: inline-flex;
+  justify-self: start;
   align-items: center;
   gap: 0.6rem;
+  margin-top: 0.5rem;
+  padding: 0.35rem 0.85rem 0.35rem 0.7rem;
+  border: 1px solid rgb(240 221 78 / 0.35);
+  border-radius: 999px;
+  background: rgb(240 221 78 / 0.08);
+  color: var(--paper);
 }
 .live-dot {
   width: 0.5rem;

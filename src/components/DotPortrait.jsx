@@ -10,10 +10,18 @@ import { useMotion } from './motion.jsx';
 
 const PAPER = [236, 233, 226];
 const SIGNAL = [240, 221, 78];
+const TEAL = [33, 145, 140]; // viridis teal: the empty feature map around the face
 const INTRO_MS = 1900;
+// After the dots settle, one yellow scan line passes down the face, the
+// way a model reads an image row by row. Then the portrait rests.
+const SCAN_START = 1700;
+const SCAN_MS = 1300;
+const SETTLE_MS = SCAN_START + SCAN_MS + 500;
 const REACH = 110; // pointer influence radius, CSS px
 
 const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
+const easeInOut = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
+const mix = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
 
 // Downscale in halving steps so each sample averages its whole cell,
 // which keeps eyes and brows crisp instead of aliased.
@@ -58,6 +66,29 @@ function sampleImage(img, crop, cols) {
     const blue = (b - r) * 255;
     subject[i] = Math.min(1, Math.max(0, (40 - blue) / 22));
   }
+
+  // Despeckle: tiny highlights (the catchlights in the eyes) are only a
+  // few cells wide. Left alone, the sharpening below turns them into a
+  // cluster of bright dots that floats on the face. Cap each cell at its
+  // fourth-brightest neighbor plus a little, which flattens specks of up
+  // to about 2x2 cells but leaves edges and larger shapes untouched.
+  const clean = new Float32Array(raw);
+  const nb = new Float32Array(8);
+  for (let y = 1; y < rows - 1; y++) {
+    for (let x = 1; x < cols - 1; x++) {
+      let k = 0;
+      for (let dy = -1; dy <= 1; dy++) {
+        for (let dx = -1; dx <= 1; dx++) {
+          if (dx || dy) nb[k++] = raw[(y + dy) * cols + x + dx];
+        }
+      }
+      nb.sort();
+      const cap = nb[4] + 0.05; // nb[4] is the 4th brightest of 8
+      const i = y * cols + x;
+      if (raw[i] > cap) clean[i] = cap;
+    }
+  }
+  raw.set(clean);
 
   // Unsharp mask: boost local contrast so features read at dot scale.
   const lum = new Float32Array(n);
@@ -118,7 +149,9 @@ function buildDots(sample, size) {
         tx,
         ty,
         r: Math.max(0.55, v * cell * 0.58),
-        a: s > 0.5 ? 0.45 + v * 0.55 : 0.28 * fade,
+        a: s > 0.5 ? 0.45 + v * 0.55 : 0.5 * fade,
+        // Face dots in paper, backdrop dots in teal, blended at the edge.
+        c: mix(TEAL, PAPER, Math.min(1, Math.max(0, (s - 0.25) / 0.5))),
         sx: Math.random() * size,
         sy: Math.random() * size,
         delay: (Math.hypot(tx - cx, ty - cy) / maxDist) * 420 + Math.random() * 260,
@@ -183,6 +216,12 @@ export default function DotPortrait({ src, crop, label }) {
       ctx.clearRect(0, 0, size, size);
 
       let active = false;
+      // Scan line position, or null when it is not running.
+      let scanY = null;
+      const band = size * 0.07;
+      if (moving && !introDone && t >= SCAN_START && t <= SCAN_START + SCAN_MS) {
+        scanY = -band + easeInOut((t - SCAN_START) / SCAN_MS) * (size + 2 * band);
+      }
       for (let i = 0; i < dots.length; i++) {
         const d = dots[i];
         let x = d.tx;
@@ -223,17 +262,19 @@ export default function DotPortrait({ src, crop, label }) {
           d.oy = 0;
         }
 
-        const m = d.act;
-        const r = PAPER[0] + (SIGNAL[0] - PAPER[0]) * m;
-        const g = PAPER[1] + (SIGNAL[1] - PAPER[1]) * m;
-        const b = PAPER[2] + (SIGNAL[2] - PAPER[2]) * m;
+        // The scan glow is applied directly (not smoothed) so it stays crisp.
+        const scan = scanY === null ? 0 : Math.max(0, 1 - Math.abs(d.ty - scanY) / band);
+        const m = Math.max(d.act, scan * scan * 0.95);
+        const r = d.c[0] + (SIGNAL[0] - d.c[0]) * m;
+        const g = d.c[1] + (SIGNAL[1] - d.c[1]) * m;
+        const b = d.c[2] + (SIGNAL[2] - d.c[2]) * m;
         ctx.fillStyle = `rgba(${r | 0},${g | 0},${b | 0},${Math.min(1, d.a + m * 0.4)})`;
         ctx.beginPath();
         ctx.arc(x, y, d.r * (1 + m * 0.35), 0, Math.PI * 2);
         ctx.fill();
       }
 
-      if (moving && !introDone && t >= INTRO_MS) introDone = true;
+      if (moving && !introDone && t >= SETTLE_MS) introDone = true;
       if (moving && visible && (!introDone || active || pointer.inside)) {
         raf = requestAnimationFrame(draw);
       }

@@ -23,7 +23,7 @@ export default function Hero() {
         </h1>
         <p className="hero__intro">{person.intro}</p>
         <div className="hero__actions">
-          <a className="btn btn--solid" href="#work">
+          <a className="btn btn--signal" href="#work">
             See my projects
           </a>
           <a className="btn btn--ghost" href="#contact">
