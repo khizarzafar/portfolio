@@ -1,0 +1,33 @@
+:root {
+  /* Color: the avatar's studio blue, plus the viridis colormap */
+  --slate: #0e1620;
+  --slate-deep: #16212d;
+  --rule: #253342;
+  --fog: #8b97a6;
+  --paper: #ece9e2;
+  --signal: #f0dd4e; /* viridis yellow, the one accent */
+  --viridis-green: #5ec962;
+  --viridis-teal: #21918c;
+
+  /* Type */
+  --font-display: 'Newsreader', 'Iowan Old Style', Georgia, serif;
+  --font-body: 'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+
+  /* Scale, ratio 1.333 */
+  --step--1: 0.8125rem; /* 13 */
+  --step-0: 1.0625rem; /* 17 */
+  --step-1: 1.375rem; /* 22 */
+  --step-2: 1.875rem; /* 30 */
+  --step-3: clamp(1.875rem, 3.2vw, 2.5rem); /* 40 */
+  --step-4: clamp(2.25rem, 4.6vw, 3.3125rem); /* 53 */
+  --step-5: clamp(2.6rem, 6.2vw, 4.4375rem); /* 71 */
+  --step-hero: clamp(3.4rem, 9vw, 8rem); /* up to 128 */
+
+  /* Space */
+  --gutter: clamp(1.25rem, 4vw, 3rem);
+  --section: clamp(5rem, 11vw, 9.5rem);
+  --max: 75rem;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
